@@ -193,6 +193,8 @@ pub struct App {
     /// The screen where the pointer called the bar back.
     pub revealed: Option<isize>,
     pub game: bool,
+    /// The Windows key was pressed in a game: stay out of game mode until Start has the keyboard.
+    pub peek: Option<Instant>,
     visible: bool,
     listening: bool,
     used: (String, i64),
@@ -293,6 +295,7 @@ impl App {
             reached: vec![],
             revealed: None,
             game: false,
+            peek: None,
             visible: true,
             listening: false,
             used: (String::new(), util::now()),
@@ -566,7 +569,8 @@ impl App {
             Tick::Haul => self.haul(),
             Tick::Keyboard => {
                 // Keep what was last seen while one of our own windows is in front.
-                if let Some(k) = smooth_platform::ime::read() {
+                // A game is left alone.
+                if let Some(k) = (!self.game).then(smooth_platform::ime::read).flatten() {
                     if self.st.keyboard != Some(k) {
                         self.st.keyboard = Some(k);
                         self.dirty |= topic::NET;
@@ -1201,12 +1205,13 @@ impl App {
         let g = &self.st.cfg.general;
         let on = !self.run.trial;
         keys::WIN.store(on && g.win_key, Relaxed);
-        keys::ALT_TAB.store(on && g.alt_tab, Relaxed);
-        keys::VOLUME.store(on && g.media_keys, Relaxed);
+        // In a game only the Windows key stays ours; everything else goes to the game and to Windows.
+        keys::ALT_TAB.store(on && !self.game && g.alt_tab, Relaxed);
+        keys::VOLUME.store(on && !self.game && g.media_keys, Relaxed);
         // The list of Windows does the job when ours has nothing to show.
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
-        keys::CLIPS.store(on && clips, Relaxed);
-        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips) {
+        keys::CLIPS.store(on && !self.game && clips, Relaxed);
+        if on && (g.win_key || !self.game && (g.alt_tab || g.media_keys || clips)) {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
@@ -1332,7 +1337,10 @@ impl App {
                 covered.push(s.m.id);
             }
         }
-        let game = self.st.cfg.games.step_aside && !covered.is_empty() && {
+        // Our own switcher cannot reliably come up over a full screen program, so Windows keeps Alt+Tab there.
+        let alt_tab = self.st.cfg.general.alt_tab && !self.run.trial && wins::fullscreen(front).is_none();
+        let peeking = self.peek.is_some_and(|t| t.elapsed() < Duration::from_millis(1500));
+        let game = !peeking && self.st.cfg.games.step_aside && !covered.is_empty() && {
             let exe = self.st.wins.iter().find(|w| w.hwnd == front).map(|w| w.exe.to_lowercase()).unwrap_or_default();
             let known = exe.contains("\\steamapps\\common\\") || self.st.cfg.games.exes.iter().any(|e| exe.ends_with(&e.to_lowercase())) || wins::listed_game(&exe);
             wins::fullscreen(front).is_some() && known || wins::game_running()
@@ -1341,15 +1349,14 @@ impl App {
             self.game = game;
             if game {
                 self.close(false);
-                keys::stop();
-            } else {
-                self.take_over();
             }
+            self.take_over();
             for s in &self.screens {
                 s.vanish(game);
             }
             self.dirty |= topic::CLOCK;
         }
+        keys::ALT_TAB.store(alt_tab && !game, Relaxed);
         if let Some(m) = self.revealed {
             // Shown by the pointer at the edge; hidden again once the pointer is elsewhere.
             let near = !covered.contains(&m) && self.screens.iter().any(|s| s.m.id == m && self.near(s));

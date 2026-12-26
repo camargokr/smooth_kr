@@ -987,6 +987,16 @@ impl App {
         };
         match k {
             Key::Win => {
+                if self.game {
+                    // Bring the bar back first, so that Start can show at the first press.
+                    self.peek = Some(std::time::Instant::now());
+                    self.game = false;
+                    for s in &self.screens {
+                        s.vanish(false);
+                    }
+                    self.take_over();
+                    self.after(Tick::Look, 1600);
+                }
                 if self.shown.panel.is_some() && !self.soft && self.panel() != Some(&What::Start) {
                     self.close(true)
                 } else {
