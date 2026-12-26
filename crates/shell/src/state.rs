@@ -376,6 +376,8 @@ pub struct State {
     pub mixer: bool,
     /// The list of languages in the settings is open.
     pub languages: bool,
+    /// How far the settings window has been moved from the middle.
+    pub sheet_offset: (f32, f32),
     /// The keyboard of the window in front.
     pub keyboard: Option<smooth_platform::ime::Keyboard>,
     /// The first language the list shows.
@@ -471,6 +473,7 @@ impl State {
             sound: Default::default(),
             mixer: false,
             languages: false,
+            sheet_offset: (0.0, 0.0),
             keyboard: None,
             language_scroll: 0,
             net: Default::default(),

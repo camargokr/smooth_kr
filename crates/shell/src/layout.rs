@@ -95,6 +95,14 @@ pub fn middle(ctx: Ctx, s: (f32, f32)) -> Rect {
     rect(((ctx.w - s.0) / 2.0).round(), ((ctx.h - s.1) / 2.0 - 12.0).max(MARGIN).round(), s.0, s.1)
 }
 
+/// A window in the middle, moved by `offset` as far as the screen allows. Also the offset that was used.
+pub fn dragged(ctx: Ctx, s: (f32, f32), offset: (f32, f32)) -> (Rect, (f32, f32)) {
+    let home = middle(ctx, s);
+    let x = (home.x + offset.0).min(ctx.w - s.0).max(0.0).round();
+    let y = (home.y + offset.1).min(ctx.h - s.1).max(0.0).round();
+    (rect(x, y, s.0, s.1), (x - home.x, y - home.y))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
