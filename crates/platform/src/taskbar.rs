@@ -40,6 +40,24 @@ pub fn explorer_bars() -> Vec<HWND> {
     out
 }
 
+/// Explorer can show its taskbar again for a moment while the screens readjust. See-through, it cannot be seen then
+/// either. Only the opacity is undone later: the style stays, and costs nothing at full opacity.
+fn see_through(on: bool) {
+    use windows::Win32::Foundation::COLORREF;
+    for h in explorer_bars() {
+        unsafe {
+            let style = GetWindowLongPtrW(h, GWL_EXSTYLE);
+            if style & WS_EX_LAYERED.0 as isize == 0 {
+                if !on {
+                    continue;
+                }
+                SetWindowLongPtrW(h, GWL_EXSTYLE, style | WS_EX_LAYERED.0 as isize);
+            }
+            let _ = SetLayeredWindowAttributes(h, COLORREF(0), if on { 0 } else { 255 }, LWA_ALPHA);
+        }
+    }
+}
+
 fn data(h: HWND) -> APPBARDATA {
     APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, hWnd: h, ..Default::default() }
 }
@@ -95,6 +113,7 @@ pub fn hide() {
             return;
         }
         RETURNED.store(false, SeqCst);
+        see_through(true);
         // Out of sight first: that needs no answer.
         cover();
         if state.is_some() {
@@ -122,6 +141,7 @@ pub fn cover_again() {
     cover();
     ask(|| {
         if !RETURNED.load(SeqCst) && hidden() {
+            see_through(true);
             set_state(ABS_AUTOHIDE);
             cover();
         }
@@ -136,6 +156,8 @@ pub fn give_back(time: Duration) {
 }
 /// Put everything back. Safe to call at any time, from any process, but it waits for Explorer.
 pub fn restore() {
+    // First of all, and whatever else fails: nobody may be left with an invisible taskbar.
+    see_through(false);
     let Ok(t) = std::fs::read_to_string(note()) else { return };
     let bars = explorer_bars();
     if bars.is_empty() {
