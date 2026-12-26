@@ -149,6 +149,8 @@ pub enum Act {
     Close,
     /// Open or close the list of languages.
     Languages,
+    /// Ask, then start again as administrator.
+    AdminKeys,
     /// Switch between Hangul and Latin letters.
     Hangul,
     /// The next keyboard layout.

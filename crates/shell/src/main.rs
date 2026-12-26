@@ -57,6 +57,11 @@ fn main() {
     smooth_core::i18n::set(tongue_of(util::system_look().ui_lang));
     match first {
         "" | "--try" => run(first == "--try"),
+        // Started by the copy that is about to leave, now with administrator rights.
+        "--admin" => {
+            guard::ended(arg(1).parse().unwrap_or(0), Duration::from_secs(10));
+            run(false)
+        }
         "--render" => {
             if let Err(e) = render::run(&args[1..]) {
                 eprintln!("{e}");

@@ -68,6 +68,10 @@ impl App {
                     smooth_platform::ime::next_layout(k.window);
                 }
             }
+            Act::AdminKeys => {
+                self.close(true);
+                self.run_as_admin(true);
+            }
             Act::Languages => {
                 self.st.languages ^= true;
                 self.st.language_scroll = 0;

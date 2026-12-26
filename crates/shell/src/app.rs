@@ -321,6 +321,12 @@ impl App {
         a.windows();
         a.build()?;
         a.take_over();
+        let elevated = wins::elevated(std::process::id());
+        if elevated && std::env::args().nth(3).as_deref() == Some("on") {
+            a.set(|c| c.general.admin_keys = true);
+        } else if !elevated && a.st.cfg.general.admin_keys && !run.hands_off {
+            a.run_as_admin(false);
+        }
         // Everything else arrives while the bar is already there.
         wins::watch(a.link.post(Msg::Windows));
         os::privacy::watch(a.link.post(Msg::InUse));
@@ -2042,6 +2048,27 @@ impl App {
         }
     }
 
+    /// Start a copy with administrator rights and leave. Windows asks the user first; when the
+    /// answer is no, this copy stays as it is.
+    pub fn run_as_admin(&mut self, confirm: bool) {
+        if self.run.trial {
+            return;
+        }
+        let question = tr("Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue?");
+        util::thread("admin", move || {
+            use windows::core::{w, HSTRING};
+            use windows::Win32::UI::WindowsAndMessaging::*;
+            if confirm && unsafe { MessageBoxW(None, &HSTRING::from(question), w!("Smooth"), MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST) } != IDYES {
+                return;
+            }
+            let Ok(exe) = std::env::current_exe() else { return };
+            // A new choice is saved by the new copy, once it really has the rights.
+            let args = format!("--admin {}{}", std::process::id(), if confirm { " on" } else { "" });
+            if util::run(&exe.to_string_lossy(), &args, true) {
+                let _ = crate::win::call(crate::win::Call::Quit);
+            }
+        });
+    }
     pub fn quit(&mut self) {
         self.quit = true;
     }

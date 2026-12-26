@@ -503,3 +503,6 @@ Screenshots = 스크린샷
 They wait in the pill for a moment, to be dragged where you need them = 알약에서 잠시 대기하며, 필요한 곳으로 끌어다 놓을 수 있습니다
 Keyboard language = 키보드 언어
 Korean or English typing = 한/영 전환
+Windows key in full screen games = 전체 화면 게임에서 Windows 키 사용
+Needs administrator rights. Turning it off applies after a restart of Smooth = 관리자 권한이 필요합니다. 끄면 Smooth를 다시 시작한 후 적용됩니다
+Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue? = Smooth를 관리자 권한으로 다시 시작합니다. Windows가 허용 여부를 묻습니다. Smooth에서 여는 앱도 관리자 권한을 가질 수 있습니다. 계속할까요?
