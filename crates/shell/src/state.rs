@@ -114,6 +114,8 @@ pub enum Field {
     Filter,
     /// The search in what was copied.
     Clips,
+    /// The search in the list of languages.
+    Language,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -368,6 +370,8 @@ pub struct State {
     pub mixer: bool,
     /// The list of languages in the settings is open.
     pub languages: bool,
+    /// The first language the list shows.
+    pub language_scroll: usize,
     pub net: os::net::Net,
     pub battery: Option<os::power::Battery>,
     pub screens: Vec<os::power::Screen>,
@@ -459,6 +463,7 @@ impl State {
             sound: Default::default(),
             mixer: false,
             languages: false,
+            language_scroll: 0,
             net: Default::default(),
             battery: None,
             screens: vec![],

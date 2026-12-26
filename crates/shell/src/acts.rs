@@ -43,6 +43,9 @@ impl App {
             Act::Open(What::Shot) => self.open_soft(What::Shot, at.monitor, at.from),
             Act::Open(w) => {
                 self.st.languages = false;
+                if self.st.field == Some(Field::Language) {
+                    self.set_field(None);
+                }
                 let from = matches!(w, What::Windows(_)).then_some(at.from);
                 self.open(w, Some(at.monitor), from)
             }
@@ -57,10 +60,15 @@ impl App {
             Act::Close => self.close(true),
             Act::Languages => {
                 self.st.languages ^= true;
+                self.st.language_scroll = 0;
+                self.st.drafts.insert(Field::Language, Default::default());
+                // Typing goes to the search as soon as the list is open.
+                self.set_field(self.st.languages.then_some(Field::Language));
                 self.dirty |= topic::VIEW;
             }
             Act::Language(l) => {
                 self.st.languages = false;
+                self.set_field(None);
                 self.set(move |c| c.general.language = l);
                 self.dirty |= topic::VIEW;
             }
@@ -519,7 +527,7 @@ impl App {
             a.dirty |= topic::EDIT;
         };
         match f {
-            Field::Search | Field::Filter | Field::Clips => {}
+            Field::Search | Field::Filter | Field::Clips | Field::Language => {}
             Field::Todo | Field::Agenda => {
                 let today = self.st.today();
                 let Some(e) = quickadd::parse(&text, today) else { return };

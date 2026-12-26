@@ -67,7 +67,7 @@ pub fn draw(ui: &mut Ui, p: Page) {
     a.cut_top(8.0);
     // Measure the page by laying it out without painting.
     let h = {
-        let mut l = List { ui, a: rect(0.0, 0.0, a.w, 1e5), dry: true };
+        let mut l = List { ui, a: rect(0.0, 0.0, a.w, 1e5), dry: true, anchor: None };
         rows(&mut l, p);
         1e5 - l.a.h
     };
@@ -76,13 +76,83 @@ pub fn draw(ui: &mut Ui, p: Page) {
 
 pub fn body(ui: &mut Ui, p: Page) {
     let a = ui.p.area();
-    rows(&mut List { ui, a, dry: false }, p);
+    let mut l = List { ui, a, dry: false, anchor: None };
+    rows(&mut l, p);
+    let anchor = l.anchor;
+    // Drawn last, so that it lies over the rows and takes their clicks.
+    if let Some(r) = anchor.filter(|_| ui.st.languages) {
+        dropdown(ui, a, r);
+    }
+}
+
+/// How many languages the list shows before it scrolls.
+const SHOWN: usize = 5;
+const ITEM: f32 = 34.0;
+
+/// Every choice of language, under the name it calls itself.
+fn languages() -> [(Lang, &'static str); 4] {
+    [(Lang::Auto, tr("Automatic")), (Lang::En, "English"), (Lang::Ko, "한국어"), (Lang::Pt, "Português (Brasil)")]
+}
+
+/// The languages whose name, or English name, has what was typed.
+pub fn matching(typed: &str) -> Vec<(Lang, &'static str)> {
+    let typed = typed.trim().to_lowercase();
+    let english = |l: Lang| match l {
+        Lang::Auto => "automatic",
+        Lang::En => "english",
+        Lang::Ko => "korean",
+        Lang::Pt => "portuguese brazil",
+    };
+    languages().into_iter().filter(|(l, n)| n.to_lowercase().contains(&typed) || english(*l).contains(&typed)).collect()
+}
+
+/// The furthest the list can scroll.
+pub fn last_start(typed: &str) -> usize {
+    matching(typed).len().saturating_sub(SHOWN)
+}
+
+fn dropdown(ui: &mut Ui, page: Rect, anchor: Rect) {
+    let c = ui.c;
+    let typed = ui.st.draft(Field::Language);
+    let found = matching(typed);
+    let start = ui.st.language_scroll.min(found.len().saturating_sub(SHOWN));
+    // A click anywhere else closes the list.
+    ui.spot(page, tr("Close"), 0.0, Act::Languages).glow = None;
+    let rows = found.len().clamp(1, SHOWN);
+    let panel = rect(anchor.x, anchor.bottom() + 6.0, anchor.w, 52.0 + rows as f32 * ITEM);
+    // Opaque first: the other colours let what is behind shine through.
+    ui.p.fill(panel, 14.0, c.solid);
+    ui.p.fill(panel, 14.0, c.card);
+    ui.p.stroke(panel, 14.0, 1.0, c.line);
+    // Clicks between the entries stay in the list.
+    ui.spot(panel, tr("Language"), 0.0, Act::None).glow = None;
+    let mut a = panel.inset(6.0, 6.0);
+    ui.field(a.cut_top(34.0), Field::Language, tr("Search"), Some(g::SEARCH), 13.0);
+    a.cut_top(6.0);
+    if found.is_empty() {
+        ui.center(tr("Nothing found"), a.cut_top(ITEM), 12.5, 400, c.faint);
+        return;
+    }
+    // A thin bar shows that there is more.
+    if found.len() > SHOWN {
+        let h = SHOWN as f32 * ITEM;
+        let bar = a.cut_right(6.0);
+        let size = h * SHOWN as f32 / found.len() as f32;
+        ui.p.fill(rect(bar.x + 2.0, a.y + h * start as f32 / found.len() as f32, 3.0, size), 1.5, c.faint);
+    }
+    for (lang, name) in found.into_iter().skip(start).take(SHOWN) {
+        let on = lang == ui.st.cfg.general.language;
+        let kind = if on { Kind::Primary } else { Kind::Quiet };
+        ui.button(a.cut_top(ITEM).inset(0.0, 1.0), None, name, kind, Act::Language(lang)).role = Role::Radio(on);
+    }
 }
 
 struct List<'u, 'a, 'p> {
     ui: &'u mut Ui<'a, 'p>,
     a: Rect,
     dry: bool,
+    /// Where the open list of languages hangs from.
+    anchor: Option<Rect>,
 }
 
 type Pick<'x> = (&'x str, bool, Change);
@@ -135,29 +205,15 @@ impl List<'_, '_, '_> {
         // Whoever cannot see the row hears which one it is.
         self.ui.out.spots[from..].iter_mut().for_each(|s| s.detail = title.into());
     }
-    /// One row showing the language in use; a click lists them all below it.
+    /// One row showing the language in use; a click opens a list that floats over the page.
     fn languages(&mut self, current: Lang) {
-        let names = [(Lang::Auto, tr("Automatic")), (Lang::En, "English"), (Lang::Ko, "한국어"), (Lang::Pt, "Português (Brasil)")];
-        let open = self.ui.st.languages;
-        let name = names.iter().find(|n| n.0 == current).map_or("", |n| n.1);
+        let name = languages().into_iter().find(|n| n.0 == current).map_or("", |n| n.1);
         let w = 220.0;
         if let Some(q) = self.row(tr("Language"), "", w) {
             let r = rect(q.right() - w, q.cy() - 16.0, w, 32.0);
-            let label = format!("{name}  {}", if open { "▴" } else { "▾" });
+            let label = format!("{name}  {}", if self.ui.st.languages { "▴" } else { "▾" });
             self.ui.button(r, None, &label, Kind::Normal, Act::Languages).detail = tr("Language").into();
-        }
-        if !open {
-            return;
-        }
-        for (lang, name) in names {
-            let r = self.a.cut_top(36.0).inset(0.0, 2.0);
-            if self.dry {
-                continue;
-            }
-            let item = rect(r.right() - ROW_PAD - w, r.y, w, r.h);
-            let on = lang == current;
-            let kind = if on { Kind::Primary } else { Kind::Normal };
-            self.ui.button(item, None, name, kind, Act::Language(lang)).role = Role::Radio(on);
+            self.anchor = Some(r);
         }
     }
     fn button(&mut self, title: &str, sub: &str, label: &str, act: Act) {

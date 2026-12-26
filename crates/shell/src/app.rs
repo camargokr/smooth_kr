@@ -1530,6 +1530,9 @@ impl App {
     fn prepare(&mut self, w: &What) {
         self.st.mixer = false;
         self.st.languages = false;
+        if self.st.field == Some(Field::Language) {
+            self.st.field = None;
+        }
         let watch = matches!(w, What::Quick(Quick::Sound));
         let _ = self.to.audio.send(audio::Cmd::Watch(watch));
         match w {

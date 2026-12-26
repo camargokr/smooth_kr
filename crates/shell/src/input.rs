@@ -609,6 +609,14 @@ impl App {
             }
             return;
         }
+        // With the list of languages open, the wheel turns the list and the page stays.
+        if self.st.languages && matches!(self.screens[n].surface(slot).map(|s| &s.what), Some(What::Settings(_))) {
+            let last = crate::views::settings::last_start(self.st.draft(Field::Language));
+            let at = self.st.language_scroll.min(last);
+            self.st.language_scroll = if delta < 0 { (at + 1).min(last) } else { at.saturating_sub(1) };
+            self.dirty |= topic::VIEW;
+            return;
+        }
         let _ = self.screens[n].with(&self.st, self.motion, slot, |cx, s| {
             let what = s.what.clone();
             s.page.scroll(cx, &what, -delta as f32 / 120.0 * NOTCH)
@@ -720,6 +728,10 @@ impl App {
             Field::Town => self.later(Tick::Towns, 350),
             Field::Filter => self.filter_switcher(),
             Field::Clips => self.first_clip(),
+            Field::Language => {
+                self.st.language_scroll = 0;
+                self.dirty |= topic::VIEW;
+            }
             _ => {}
         }
     }
@@ -736,6 +748,13 @@ impl App {
         let searching = self.panel() == Some(&What::Start) && !self.st.draft(Field::Search).trim().is_empty();
         match k {
             VK_ESCAPE if menu => return self.close_menu(),
+            VK_ESCAPE if self.st.languages => return self.act(Act::Languages, self.keyboard()),
+            VK_RETURN if self.st.field == Some(Field::Language) && self.focus.is_none() => {
+                if let Some(&(lang, _)) = crate::views::settings::matching(self.st.draft(Field::Language)).first() {
+                    self.act(Act::Language(lang), self.keyboard());
+                }
+                return;
+            }
             VK_ESCAPE => {
                 match self.st.field {
                     Some(f) if !self.st.draft(f).is_empty() && matches!(f, Field::Search | Field::Filter | Field::Clips) => {
