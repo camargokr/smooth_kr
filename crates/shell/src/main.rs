@@ -54,8 +54,7 @@ fn main() {
         }
     };
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
-    smooth_core::i18n::set_polish(util::system_look().polish);
-    smooth_core::i18n::set_korean(util::korean_ui());
+    smooth_core::i18n::set(tongue_of(util::system_look().ui_lang));
     match first {
         "" | "--try" => run(first == "--try"),
         "--render" => {
@@ -84,6 +83,16 @@ fn main() {
             eprintln!("unknown option: {other}\n{HELP}");
             std::process::exit(2);
         }
+    }
+}
+
+/// The language to use when the settings leave it to Windows.
+pub(crate) fn tongue_of(ui_lang: u16) -> smooth_core::i18n::Tongue {
+    use smooth_core::i18n::Tongue;
+    match ui_lang {
+        0x12 => Tongue::Korean,
+        0x16 => Tongue::Portuguese,
+        _ => Tongue::English,
     }
 }
 

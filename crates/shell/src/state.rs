@@ -145,6 +145,9 @@ pub enum Act {
     Open(What),
     Toggle(What),
     Close,
+    /// Open or close the list of languages.
+    Languages,
+    Language(smooth_core::config::Lang),
     App(String),
     Windows(String),
     Launch(String),
@@ -363,6 +366,8 @@ pub struct State {
     pub levels: [f32; os::audio::BANDS],
     pub sound: os::audio::Sound,
     pub mixer: bool,
+    /// The list of languages in the settings is open.
+    pub languages: bool,
     pub net: os::net::Net,
     pub battery: Option<os::power::Battery>,
     pub screens: Vec<os::power::Screen>,
@@ -453,6 +458,7 @@ impl State {
             levels: Default::default(),
             sound: Default::default(),
             mixer: false,
+            languages: false,
             net: Default::default(),
             battery: None,
             screens: vec![],
@@ -650,7 +656,7 @@ mod tests {
     use super::*;
     #[test]
     fn a_second_screen_shows_what_is_on_it() {
-        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, polish: false, accent: None });
+        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, ui_lang: 0, accent: None });
         st.main = 1;
         for (hwnd, id, monitor) in [(10, "a", 1), (11, "a", 2), (12, "b", 1)] {
             st.wins.push(os::wins::Win { hwnd, title: "x".into(), aumid: id.into(), exe: String::new(), pid: 1, minimized: false, monitor });
@@ -673,7 +679,7 @@ mod tests {
     }
     #[test]
     fn a_holiday_lasts_all_day() {
-        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, polish: false, accent: None });
+        let mut st = State::new(Config::default(), os::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, ui_lang: 0, accent: None });
         let d = Date::new(2026, 12, 24);
         st.events = vec![Event { title: "Holiday".into(), place: String::new(), start: d.at(0), end: d.add(2).at(0), all_day: true }];
         for day in [d, d.add(1)] {

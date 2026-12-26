@@ -135,6 +135,31 @@ impl List<'_, '_, '_> {
         // Whoever cannot see the row hears which one it is.
         self.ui.out.spots[from..].iter_mut().for_each(|s| s.detail = title.into());
     }
+    /// One row showing the language in use; a click lists them all below it.
+    fn languages(&mut self, current: Lang) {
+        let names = [(Lang::Auto, tr("Automatic")), (Lang::En, "English"), (Lang::Ko, "한국어"), (Lang::Pt, "Português (Brasil)")];
+        let open = self.ui.st.languages;
+        let name = names.iter().find(|n| n.0 == current).map_or("", |n| n.1);
+        let w = 220.0;
+        if let Some(q) = self.row(tr("Language"), "", w) {
+            let r = rect(q.right() - w, q.cy() - 16.0, w, 32.0);
+            let label = format!("{name}  {}", if open { "▴" } else { "▾" });
+            self.ui.button(r, None, &label, Kind::Normal, Act::Languages).detail = tr("Language").into();
+        }
+        if !open {
+            return;
+        }
+        for (lang, name) in names {
+            let r = self.a.cut_top(36.0).inset(0.0, 2.0);
+            if self.dry {
+                continue;
+            }
+            let item = rect(r.right() - ROW_PAD - w, r.y, w, r.h);
+            let on = lang == current;
+            let kind = if on { Kind::Primary } else { Kind::Normal };
+            self.ui.button(item, None, name, kind, Act::Language(lang)).role = Role::Radio(on);
+        }
+    }
     fn button(&mut self, title: &str, sub: &str, label: &str, act: Act) {
         let w = self.ui.p.measure(label, 13.0, 600) + 32.0;
         if let Some(q) = self.row(title, sub, w) {
@@ -190,7 +215,7 @@ fn rows(l: &mut List, p: Page) {
     match p {
         Page::General => {
             l.section(tr("Basics"));
-            l.pick(tr("Language"), "", picks!(cfg.general.language, general.language; tr("Automatic") => Lang::Auto, "English" => Lang::En, "Polski" => Lang::Pl, "한국어" => Lang::Ko));
+            l.languages(cfg.general.language);
             l.field(tr("What to call you"), "", Field::Name, st.user.split(' ').next().unwrap_or(""));
             l.pick(tr("Size"), "", picks!(cfg.general.size, general.size; tr("Small") => Size::Small, tr("Normal") => Size::Normal, tr("Large") => Size::Large, tr("Larger") => Size::Larger));
             l.pick(tr("Clock"), "", picks!(cfg.general.clock, general.clock; tr("Automatic") => Clock::Auto, "24 h" => Clock::H24, "12 h" => Clock::H12));
@@ -356,7 +381,7 @@ fn rows(l: &mut List, p: Page) {
             l.section(tr("Where the numbers come from"));
             match st.found.t3 {
                 Some(n) => {
-                    let sub = format!("{} {}", tr("Found:"), plural(n as u64, "account with limits", "accounts with limits", ["konto z limitami", "konta z limitami", "kont z limitami"]));
+                    let sub = format!("{} {}", tr("Found:"), plural(n as u64, "account with limits", "accounts with limits"));
                     l.toggle("T3 Code", &sub, cfg.ai.t3, |c| c.ai.t3 ^= true)
                 }
                 None => {
@@ -373,7 +398,7 @@ fn rows(l: &mut List, p: Page) {
                 let name = if s.starts_with("https://") { short_url(s) } else { smooth_platform::util::file_stem(s) };
                 let sub = match st.found.own.get(i) {
                     Some(0) => tr("No limits in there").to_string(),
-                    Some(n) => plural(*n as u64, "account with limits", "accounts with limits", ["konto z limitami", "konta z limitami", "kont z limitami"]),
+                    Some(n) => plural(*n as u64, "account with limits", "accounts with limits"),
                     None => String::new(),
                 };
                 let gone = s.clone();

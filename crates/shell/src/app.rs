@@ -9,6 +9,7 @@ use crate::update::Answer;
 use crate::views::topic;
 use crate::win::{self, Call, Ev};
 use smooth_compose::{Bitmap, Gfx};
+use smooth_core::i18n::Tongue;
 use smooth_core::agents::{Agent, Phase};
 use smooth_core::color::{Color, Palette};
 use smooth_core::config::{Agents, Config, Edge, Glass, Hide, Island, Lang, MotionSpeed, MotionStyle, Seat, Theme};
@@ -1071,14 +1072,11 @@ impl App {
     /// Everything about how it looks: language, colours, motion.
     pub fn look(&mut self) {
         let (cfg, sys) = (&self.st.cfg, self.st.look);
-        smooth_core::i18n::set_korean(match cfg.general.language {
-            Lang::Auto => smooth_platform::util::korean_ui(),
-            l => l == Lang::Ko,
-        });
-        smooth_core::i18n::set_polish(match cfg.general.language {
-            Lang::Auto => sys.polish,
-            Lang::En | Lang::Ko => false,
-            Lang::Pl => true,
+        smooth_core::i18n::set(match cfg.general.language {
+            Lang::Auto => crate::tongue_of(sys.ui_lang),
+            Lang::En => Tongue::English,
+            Lang::Ko => Tongue::Korean,
+            Lang::Pt => Tongue::Portuguese,
         });
         let dark = match cfg.look.theme {
             Theme::Dark => true,
@@ -1531,6 +1529,7 @@ impl App {
     /// Have ready what a panel is going to show.
     fn prepare(&mut self, w: &What) {
         self.st.mixer = false;
+        self.st.languages = false;
         let watch = matches!(w, What::Quick(Quick::Sound));
         let _ = self.to.audio.send(audio::Cmd::Watch(watch));
         match w {

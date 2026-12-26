@@ -42,6 +42,7 @@ impl App {
             // It must not take the keyboard from whatever the screenshot is for.
             Act::Open(What::Shot) => self.open_soft(What::Shot, at.monitor, at.from),
             Act::Open(w) => {
+                self.st.languages = false;
                 let from = matches!(w, What::Windows(_)).then_some(at.from);
                 self.open(w, Some(at.monitor), from)
             }
@@ -54,6 +55,15 @@ impl App {
                 }
             }
             Act::Close => self.close(true),
+            Act::Languages => {
+                self.st.languages ^= true;
+                self.dirty |= topic::VIEW;
+            }
+            Act::Language(l) => {
+                self.st.languages = false;
+                self.set(move |c| c.general.language = l);
+                self.dirty |= topic::VIEW;
+            }
 
             Act::App(id) => self.app(&id, at.monitor),
             Act::Windows(id) => self.open(What::Windows(id), Some(at.monitor), Some(at.from)),
