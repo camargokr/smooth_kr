@@ -149,6 +149,10 @@ pub enum Act {
     Close,
     /// Open or close the list of languages.
     Languages,
+    /// Switch between Hangul and Latin letters.
+    Hangul,
+    /// The next keyboard layout.
+    NextLayout,
     Language(smooth_core::config::Lang),
     App(String),
     Windows(String),
@@ -370,6 +374,8 @@ pub struct State {
     pub mixer: bool,
     /// The list of languages in the settings is open.
     pub languages: bool,
+    /// The keyboard of the window in front.
+    pub keyboard: Option<smooth_platform::ime::Keyboard>,
     /// The first language the list shows.
     pub language_scroll: usize,
     pub net: os::net::Net,
@@ -463,6 +469,7 @@ impl State {
             sound: Default::default(),
             mixer: false,
             languages: false,
+            keyboard: None,
             language_scroll: 0,
             net: Default::default(),
             battery: None,

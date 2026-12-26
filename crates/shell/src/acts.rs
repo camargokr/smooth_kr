@@ -58,6 +58,16 @@ impl App {
                 }
             }
             Act::Close => self.close(true),
+            Act::Hangul => {
+                if let Some(k) = self.st.keyboard {
+                    smooth_platform::ime::toggle_hangul(k.window);
+                }
+            }
+            Act::NextLayout => {
+                if let Some(k) = self.st.keyboard {
+                    smooth_platform::ime::next_layout(k.window);
+                }
+            }
             Act::Languages => {
                 self.st.languages ^= true;
                 self.st.language_scroll = 0;

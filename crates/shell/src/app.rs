@@ -40,6 +40,7 @@ pub enum Tick {
     Minute,
     Second,
     Stats,
+    Keyboard,
     /// Something the pill shows has run out.
     Pill,
     Windows,
@@ -325,7 +326,7 @@ impl App {
         a.wallpaper();
         a.power();
         let now = Instant::now();
-        for t in [Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look] {
+        for t in [Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look, Tick::Keyboard] {
             a.at(t, now);
         }
         a.arrived();
@@ -563,6 +564,16 @@ impl App {
                 }
             }
             Tick::Haul => self.haul(),
+            Tick::Keyboard => {
+                // Keep what was last seen while one of our own windows is in front.
+                if let Some(k) = smooth_platform::ime::read() {
+                    if self.st.keyboard != Some(k) {
+                        self.st.keyboard = Some(k);
+                        self.dirty |= topic::NET;
+                    }
+                }
+                self.after(Tick::Keyboard, 300);
+            }
             Tick::Look => {
                 self.look_around();
                 self.after(Tick::Look, 2000);

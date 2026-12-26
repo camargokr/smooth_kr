@@ -501,3 +501,5 @@ You decide that in the settings, under Privacy = 설정의 개인 정보에서 �
 Needs “Remember what I copy”, under Privacy = 개인 정보의 “복사한 항목 기억”이 필요합니다
 Screenshots = 스크린샷
 They wait in the pill for a moment, to be dragged where you need them = 알약에서 잠시 대기하며, 필요한 곳으로 끌어다 놓을 수 있습니다
+Keyboard language = 키보드 언어
+Korean or English typing = 한/영 전환
