@@ -576,7 +576,12 @@ impl App {
             Tick::Keyboard => {
                 // Keep what was last seen while one of our own windows is in front.
                 // A game is left alone.
-                if let Some(k) = (!self.game).then(smooth_platform::ime::read).flatten() {
+                if let Some(mut k) = (!self.game).then(smooth_platform::ime::read).flatten() {
+                    // Once shown, 한/A keeps its place, so that the bar does not move. A busy
+                    // program may not answer in time: then the last mode stands.
+                    if let (None, Some(last)) = (k.hangul, self.st.keyboard.and_then(|p| p.hangul)) {
+                        k.hangul = Some(k.code == "KOR" && last);
+                    }
                     if self.st.keyboard != Some(k) {
                         self.st.keyboard = Some(k);
                         self.dirty |= topic::NET;
