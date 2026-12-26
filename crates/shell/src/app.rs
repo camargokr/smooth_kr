@@ -1071,9 +1071,13 @@ impl App {
     /// Everything about how it looks: language, colours, motion.
     pub fn look(&mut self) {
         let (cfg, sys) = (&self.st.cfg, self.st.look);
+        smooth_core::i18n::set_korean(match cfg.general.language {
+            Lang::Auto => smooth_platform::util::korean_ui(),
+            l => l == Lang::Ko,
+        });
         smooth_core::i18n::set_polish(match cfg.general.language {
             Lang::Auto => sys.polish,
-            Lang::En => false,
+            Lang::En | Lang::Ko => false,
             Lang::Pl => true,
         });
         let dark = match cfg.look.theme {

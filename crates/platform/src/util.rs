@@ -135,6 +135,11 @@ pub fn short_path(p: &std::path::Path) -> String {
     }
 }
 
+/// 0x12 is the primary language id of Korean.
+pub fn korean_ui() -> bool {
+    unsafe { windows::Win32::Globalization::GetUserDefaultUILanguage() & 0x3ff == 0x12 }
+}
+
 /// Choices the user made in Windows that the shell follows.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SystemLook {
