@@ -195,6 +195,8 @@ pub struct App {
     pub game: bool,
     /// The Windows key was pressed in a game: stay out of game mode until Start has the keyboard.
     pub peek: Option<Instant>,
+    /// Until then Explorer is likely to show its taskbar again, so it is watched closely.
+    settling: Option<Instant>,
     visible: bool,
     listening: bool,
     used: (String, i64),
@@ -296,6 +298,7 @@ impl App {
             revealed: None,
             game: false,
             peek: None,
+            settling: None,
             visible: true,
             listening: false,
             used: (String::new(), util::now()),
@@ -593,7 +596,12 @@ impl App {
                 self.look_around();
                 self.after(Tick::Look, 2000);
             }
-            Tick::Cover => taskbar::cover(),
+            Tick::Cover => {
+                taskbar::cover();
+                if self.settling.is_some_and(|t| t > Instant::now()) {
+                    self.after(Tick::Cover, 30);
+                }
+            }
             Tick::Tip => self.show_tip(),
             Tick::Unhover => {
                 if self.soft {
@@ -1228,8 +1236,12 @@ impl App {
             keys::stop();
         }
         if on && g.replace_taskbar {
+            // Explorer shows it again while the screens make room for the bar, for some seconds.
+            if !taskbar::hidden() {
+                self.settling = Some(Instant::now() + Duration::from_secs(10));
+            }
             taskbar::hide();
-            self.after(Tick::Cover, 500);
+            self.after(Tick::Cover, 30);
             // Better before there is a tray host of ours in between, but not at any price.
             taskbar::finish(Duration::from_millis(300));
             tray::start(self.link.post(Msg::Tray));
