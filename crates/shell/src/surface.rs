@@ -896,7 +896,8 @@ impl Page {
 
     /// A short light in the accent colour, spreading from the middle of an island.
     fn glow_over(&mut self, cx: &Cx, r: Rect) -> Result<()> {
-        let time = cx.motion.bloom();
+        // Longer than after a click: nobody is looking there yet.
+        let time = cx.motion.bloom() * 2;
         if time.is_zero() {
             return Ok(());
         }
@@ -904,7 +905,7 @@ impl Page {
         let c = cx.st.pal.glow;
         let size = px(rect(0.0, 0.0, r.w, r.h), k);
         let radius = views::radius(cx.st, &What::Island(smooth_core::config::Island::Pill), (r.w, r.h)) * k;
-        let v = play::bloom(cx.gfx, size, radius, (size.w / 2.0, size.h / 2.0), c.alpha((c.a * 3.2).min(0.5)), time)?;
+        let v = play::bloom(cx.gfx, size, radius, (size.w / 2.0, size.h / 2.0), c.alpha(0.85), time)?;
         self.root.Children()?.InsertAbove(&v, &self.chrome.visual)?;
         self.gone.push((self.root.clone(), v.cast()?, Instant::now() + time));
         Ok(())
