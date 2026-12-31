@@ -954,3 +954,5 @@ Every app = Όλες οι εφαρμογές
 Windows key in full screen games = Windows key in full screen games
 Needs administrator rights. Turning it off applies after a restart of Smooth = Needs administrator rights. Turning it off applies after a restart of Smooth
 Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue? = Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue?
+Glow on changes = Glow on changes
+A short light when the pill or the input mode changes = A short light when the pill or the input mode changes

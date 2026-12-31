@@ -183,6 +183,8 @@ pub fn key(st: &State, w: &What, monitor: isize) -> Key {
                 }
             } + if st.pill_lies(monitor) { " lies" } else { "" },
         ),
+        // A new input mode or language fades over.
+        What::Island(I::Status) => (format!("{:?}", I::Status), format!("{:?}{}", st.keyboard.sign, st.keyboard.layout().map_or("", |l| &l.short))),
         What::Island(i) => (format!("{i:?}"), String::new()),
         What::Note => (st.toast.as_ref().map_or(String::new(), |t| format!("note{}{}", t.note.id, t.note.title)), String::new()),
         What::Home => ("home".into(), format!("{:?}", st.tab)),

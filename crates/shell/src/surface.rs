@@ -894,6 +894,22 @@ impl Page {
         }
     }
 
+    /// A short light in the accent colour, spreading from the middle of an island.
+    fn glow_over(&mut self, cx: &Cx, r: Rect) -> Result<()> {
+        let time = cx.motion.bloom();
+        if time.is_zero() {
+            return Ok(());
+        }
+        let k = cx.scale;
+        let c = cx.st.pal.glow;
+        let size = px(rect(0.0, 0.0, r.w, r.h), k);
+        let radius = views::radius(cx.st, &What::Island(smooth_core::config::Island::Pill), (r.w, r.h)) * k;
+        let v = play::bloom(cx.gfx, size, radius, (size.w / 2.0, size.h / 2.0), c.alpha((c.a * 3.2).min(0.5)), time)?;
+        self.root.Children()?.InsertAbove(&v, &self.chrome.visual)?;
+        self.gone.push((self.root.clone(), v.cast()?, Instant::now() + time));
+        Ok(())
+    }
+
     /// A place gives way under the finger and lights up from there; `None` when it is let go.
     pub fn press(&mut self, cx: &Cx, p: Place, at: Option<(f32, f32)>) -> Result<()> {
         let k = cx.scale;
@@ -1245,6 +1261,10 @@ impl Surface {
             self.key = key;
             self.swapped = true;
             self.page.paint(cx, &self.glass, what, r, true)?;
+            // Something new on the pill or by the clock: a glow says where to look.
+            if matches!(what, What::Island(smooth_core::config::Island::Pill | smooth_core::config::Island::Status)) && cx.st.cfg.look.glow_on_change {
+                self.page.glow_over(cx, r)?;
+            }
         } else if change == views::Change::Page {
             self.key = key;
             let ring = self.page.ring.as_ref().and_then(|f| f.at());

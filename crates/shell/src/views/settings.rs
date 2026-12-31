@@ -570,6 +570,7 @@ fn look(l: &mut List) {
     let st = l.ui.st;
     let cfg = &st.cfg;
     l.section(tr("Glass"));
+    l.toggle(tr("Glow on changes"), tr("A short light when the pill or the input mode changes"), cfg.look.glow_on_change, |c| c.look.glow_on_change ^= true);
     // What would change nothing is not there, and the reason is.
     let own = st.contrast.is_none();
     if !own {

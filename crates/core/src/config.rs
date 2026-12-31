@@ -449,6 +449,8 @@ pub struct Switcher {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Look {
+    /// A short glow when the pill or the island with the clock shows something new.
+    pub glow_on_change: bool,
     pub theme: Theme,
     pub glass: Glass,
     /// 0.3 (clear) – 0.95 (nearly solid).
@@ -1112,6 +1114,7 @@ impl Default for General {
 impl Default for Look {
     fn default() -> Self {
         Self {
+            glow_on_change: true,
             theme: Theme::Auto,
             glass: Glass::Live,
             tint: 0.62,
