@@ -952,3 +952,6 @@ km/h = กม./ชม.
 20 s = 20 วินาที
 Auto = อัตโนมัติ
 Every app = ทุกแอป
+Windows key in full screen games = Windows key in full screen games
+Needs administrator rights. Turning it off applies after a restart of Smooth = Needs administrator rights. Turning it off applies after a restart of Smooth
+Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue? = Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue?

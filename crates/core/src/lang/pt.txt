@@ -951,3 +951,6 @@ km/h = km/h
 10 s = 10 s
 20 s = 20 s
 Auto = Auto
+Windows key in full screen games = Tecla Windows em jogos em tela cheia
+Needs administrator rights. Turning it off applies after a restart of Smooth = Requer permissão de administrador. Ao desativar, vale após reiniciar o Smooth
+Smooth will restart as administrator. Windows will ask for permission. Apps you open from Smooth may get administrator rights too. Continue? = O Smooth vai reiniciar como administrador. O Windows pedirá permissão. Os aplicativos abertos pelo Smooth também podem ficar como administrador. Continuar?

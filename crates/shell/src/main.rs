@@ -56,9 +56,15 @@ fn main() {
         }
     };
     let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
-    smooth_core::i18n::set_language(util::system_look().language);
+    let language = util::system_look().language;
+    smooth_core::i18n::set_language(if smooth_core::i18n::OFFERED.contains(&language) { language } else { "en" });
     match first {
         "" | "--try" => run(first == "--try"),
+        // Started by the copy that is about to leave, now with administrator rights.
+        "--admin" => {
+            guard::ended(args.get(1).and_then(|a| a.parse().ok()).unwrap_or(0), std::time::Duration::from_secs(10));
+            run(false)
+        }
         "--render" => {
             if let Err(e) = render::run(&args[1..]) {
                 eprintln!("{e}");

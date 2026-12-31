@@ -388,6 +388,9 @@ languages!(
     "el" "bg" "kk" "ru" "uk" "ar" "fa" "hi" "bn" "th" "ja" "zh-cn" "zh-tw" "ko"
 );
 
+/// The languages this fork offers. The others stay packed, so that the files of the original merge without trouble.
+pub const OFFERED: [&str; 3] = ["en", "ko", "pt"];
+
 pub fn locales() -> &'static [Locale] {
     &LOCALES
 }

@@ -14,11 +14,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: windows-latest, file: smooth.exe }
-          - { os: windows-11-arm, file: smooth-arm64.exe }
+          - { os: windows-latest, file: smooth_kr.exe }
+          - { os: windows-11-arm, file: smooth_kr-arm64.exe }
     runs-on: ${{ matrix.os }}
     # Nobody waits for a version because the one for ARM64 did not work out.
-    continue-on-error: ${{ matrix.file != 'smooth.exe' }}
+    continue-on-error: ${{ matrix.file != 'smooth_kr.exe' }}
     permissions:
       contents: read
     defaults:
@@ -38,13 +38,13 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p smooth-shell
       - name: It says what it should
-        run: test "$(target/release/smooth.exe --version | tr -d '\r')" = "Smooth ${TAG#v}"
+        run: test "$(target/release/smooth_kr.exe --version | tr -d '\r')" = "Smooth ${TAG#v}"
       - name: It starts on a fresh Windows, without the Visual C++ runtime
-        run: "! grep -aqi vcruntime140 target/release/smooth.exe"
-      - run: mkdir out && cp target/release/smooth.exe "out/$FILE" && cd out && sha256sum -t "$FILE" > "$FILE.sha256"
+        run: "! grep -aqi vcruntime140 target/release/smooth_kr.exe"
+      - run: mkdir out && cp target/release/smooth_kr.exe "out/$FILE" && cd out && sha256sum -t "$FILE" > "$FILE.sha256"
         env:
           FILE: ${{ matrix.file }}
-      - if: matrix.file == 'smooth.exe'
+      - if: matrix.file == 'smooth_kr.exe'
         run: cp notes.md out
       - uses: actions/upload-artifact@v4
         with:

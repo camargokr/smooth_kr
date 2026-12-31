@@ -527,9 +527,9 @@ fn general(l: &mut List) {
     let st = l.ui.st;
     let cfg = &st.cfg;
     l.section(tr("Basics"));
-    let all = smooth_core::i18n::locales();
+    let all = smooth_core::i18n::locales().iter().filter(|l| smooth_core::i18n::OFFERED.contains(&l.code));
     let label = smooth_core::i18n::find(&cfg.general.language).map_or(tr("Auto"), |l| l.name());
-    let widest = all.iter().map(|l| l.name()).chain([tr("Auto")]).map(|n| l.ui.p.measure(n, 13.0, 600)).fold(0.0, f32::max);
+    let widest = all.map(|l| l.name()).chain([tr("Auto")]).map(|n| l.ui.p.measure(n, 13.0, 600)).fold(0.0, f32::max);
     l.select(tr("Language"), "", label, widest, Menu::Language);
     l.field(tr("What to call you"), "", Field::Name, st.user.split(' ').next().unwrap_or(""));
     let size = st.size.unwrap_or(cfg.general.size);
@@ -548,6 +548,9 @@ fn general(l: &mut List) {
     }
     l.switch(tr("Start with Windows"), "", st.autostart, Act::Autostart(!st.autostart));
     l.toggle(tr("Replace the taskbar"), tr("The Windows taskbar hides while this runs"), cfg.general.replace_taskbar, |c| c.general.replace_taskbar ^= true);
+    let admin = cfg.general.admin_keys;
+    let act = if admin { Act::Set(Rc::new(|c: &mut Config| c.general.admin_keys = false)) } else { Act::AdminKeys };
+    l.switch(tr("Windows key in full screen games"), tr("Needs administrator rights. Turning it off applies after a restart of Smooth"), admin, act);
     l.toggle(tr("Step aside for games"), tr("Hides the bar in full-screen games. Win and Alt+Tab follow your shortcut settings"), cfg.games.step_aside, |c| c.games.step_aside ^= true);
     stand_ins(l);
 }

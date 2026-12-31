@@ -413,6 +413,8 @@ pub struct General {
     #[serde(deserialize_with = "percent")]
     pub size: f32,
     pub replace_taskbar: bool,
+    /// Run as administrator, so that the Windows key also works over programs that do.
+    pub admin_keys: bool,
     pub win_key: bool,
     pub alt_tab: bool,
     pub media_keys: bool,
@@ -1092,6 +1094,7 @@ impl Default for General {
             name: String::new(),
             size: 100.0,
             replace_taskbar: true,
+            admin_keys: false,
             win_key: true,
             alt_tab: true,
             media_keys: true,

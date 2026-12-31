@@ -386,6 +386,8 @@ pub enum Act {
     Here,
     Set(Change),
     Autostart(bool),
+    /// Ask, then start again as administrator.
+    AdminKeys,
     /// Copy this program to the user's programs and go on from there.
     Install,
     /// Write the settings into a file of the user's choice, or take them from one.

@@ -194,7 +194,7 @@ fn items(st: &State, ctx: Ctx, m: &Menu) -> Vec<Option<Item>> {
                 i(if now == code { g::CHECK } else { NONE }, label, act)
             };
             let mut v = vec![line(smooth_core::i18n::AUTO, tr("Auto"))];
-            v.extend(smooth_core::i18n::locales().iter().map(|l| line(l.code, l.name())));
+            v.extend(smooth_core::i18n::locales().iter().filter(|l| smooth_core::i18n::OFFERED.contains(&l.code)).map(|l| line(l.code, l.name())));
             v
         }
         Menu::Calendar => {
